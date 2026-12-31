@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy New Year 2027</title>
+<meta name="claude:search" content="An animated Happy New Year 2027 greeting card with fireworks over a night sky. Tap anywhere to launch more fireworks.">
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%}
+body{background:#14103a;color:#fff6e5;font-family:Nunito,system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}
+main{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 24px;box-sizing:border-box;pointer-events:none}
+h1{font:400 clamp(3rem,13vw,6.5rem)/1.15 Lobster,cursive;margin:0;text-shadow:0 0 24px #ff5fa2}
+h2{font:400 clamp(4rem,22vw,10rem)/1.1 Lobster,cursive;margin:0;color:#ffd166;animation:glow 2s ease-in-out infinite alternate}
+p{max-width:30em;line-height:1.6;font-size:1.05rem;margin:20px 0 0;text-shadow:0 1px 6px #14103a}
+h1,h2,p{opacity:0;animation:rise 1s ease forwards}
+h2{animation:rise 1s .6s ease forwards,glow 2s 1.6s ease-in-out infinite alternate}
+p{animation-delay:1.4s}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@keyframes glow{from{opacity:1;text-shadow:0 0 8px #ff9f1c}to{opacity:1;text-shadow:0 0 36px #ff9f1c}}
+@media (prefers-reduced-motion:reduce){h1,h2,p{animation:none;opacity:1}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<main>
+  <h1>Happy New Year</h1>
+  <h2>2027</h2>
+  <p>May this year bring you good health, happy moments and the courage to chase your dreams. May your home be full of laughter and your days full of light. ✨<span style="display:block;text-align:right;margin-top:14px;font-weight:700">- Vascor×deep</span></p>
+</main>
+<script>
+const c=document.getElementById('sky'),x=c.getContext('2d');
+let W,H,bits=[];
+const colors=['#ffd166','#ff5fa2','#4cc9f0','#80ed99','#c77dff'];
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',size);size();
+function burst(px,py){
+  const col=colors[Math.random()*colors.length|0];
+  for(let i=0;i<70;i++){
+    const a=Math.random()*Math.PI*2,s=Math.random()*4+1;
+    bits.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,col});
+  }
+}
+const random=()=>burst(Math.random()*W,Math.random()*H*.6+40);
+addEventListener('pointerdown',e=>burst(e.clientX,e.clientY));
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){random();setInterval(()=>{if(!document.hidden)random()},700)}
+(function draw(){
+  x.globalAlpha=1;x.fillStyle='rgba(20,16,58,.22)';x.fillRect(0,0,W,H);
+  bits=bits.filter(b=>b.life>0);
+  for(const b of bits){
+    b.x+=b.vx;b.y+=b.vy;b.vy+=.04;b.vx*=.98;b.life-=.014;
+    x.globalAlpha=Math.max(b.life,0);x.fillStyle=b.col;
+    x.beginPath();x.arc(b.x,b.y,2.2,0,7);x.fill();
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
